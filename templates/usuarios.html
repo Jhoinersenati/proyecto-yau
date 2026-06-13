@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="section-header">
+        <div>
+            <h2>Gestión de Usuarios</h2>
+            <p>Panel exclusivo para Administradores. Controle el acceso al sistema.</p>
+        </div>
+        <a class="button" href="{{ url_for('registro') }}" style="background: #3b82f6; border: none; color: white;">Crear Nuevo Empleado</a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr style="background: white; margin-bottom: 10px; border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
+                    <td>#{{ u.id }}</td>
+                    <td><strong>{{ u.username }}</strong></td>
+                    <td>{{ u.email }}</td>
+                    <td>
+                        <span class="badge" style="
+                            {% if u.rol == 'Administrador' %}background: #fee2e2; color: #991b1b;
+                            {% elif u.rol == 'Mesa de Partes' %}background: #e0f2fe; color: #075985;
+                            {% else %}background: #f1f5f9; color: #475569;{% endif %}
+                        ">
+                            {{ u.rol }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if u.id != session.user_id %}
+                        <form action="{{ url_for('eliminar_usuario', usuario_id=u.id) }}" method="POST" onsubmit="return confirm('¿Está seguro de eliminar este usuario del sistema?');" style="display:inline;">
+                            <button type="submit" style="background: #ef4444; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">Eliminar</button>
+                        </form>
+                        {% else %}
+                        <span style="color: #94a3b8; font-size: 12px;">(Tú)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

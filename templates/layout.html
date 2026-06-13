@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title or 'Municipalidad de Yau - Sistema ML' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo Municipalidad Yau" style="height: 55px; border-radius: 50%; border: 2px solid white; box-shadow: var(--shadow-sm);">
+            <div>
+                <h1>Sistema Inteligente de Trámites</h1>
+                <p>Municipalidad Provincial de Yau</p>
+            </div>
+        </div>
+        <nav>
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('index') }}">Trámites</a>
+                {% if session.get('rol') in ['Administrador', 'Mesa de Partes'] %}
+                <a href="{{ url_for('registrar') }}">Registrar</a>
+                {% endif %}
+                {% if session.get('rol') == 'Administrador' %}
+                <a href="{{ url_for('reportes') }}">Reportes</a>
+                <a href="{{ url_for('listar_usuarios') }}">Usuarios</a>
+                {% endif %}
+                <a href="{{ url_for('perfil') }}" class="profile-chip" style="display: flex; align-items: center; gap: 10px; color: var(--text-main); font-weight: 600; padding: 6px 14px; border-left: 1px solid var(--card-border); margin-left: 5px; text-decoration: none; border-radius: 12px; background: rgba(255,255,255,0.5); transition: all 0.3s ease;">
+                    <div style="width: 34px; height: 34px; background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: 700; font-size: 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        {{ session.get('username')[0]|upper if session.get('username') else 'U' }}
+                    </div>
+                    <div style="display: flex; flex-direction: column; line-height: 1.2;">
+                        <span style="font-size: 14px;">{{ session.get('username') }}</span>
+                        <span style="font-size: 11px; color: var(--text-muted); font-weight: 500;">{{ session.get('rol') }}</span>
+                    </div>
+                </a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Chatbot Web Widget -->
+    <div id="chatbot-widget" style="position: fixed; bottom: 20px; right: 20px; z-index: 1000; font-family: 'Inter', sans-serif;">
+        <!-- Botón flotante -->
+        <button id="chatbot-toggle" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #1e293b, #0f172a); color: white; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s;">
+            <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+        </button>
+
+        <!-- Ventana del Chat -->
+        <div id="chatbot-window" style="display: none; position: absolute; bottom: 75px; right: 0; width: 320px; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; border: 1px solid #e2e8f0; flex-direction: column;">
+            <div style="background: #0f172a; color: white; padding: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+                <span>Asistente Virtual YAU</span>
+                <button id="chatbot-close" style="background: none; border: none; color: white; cursor: pointer;">✕</button>
+            </div>
+            <div id="chatbot-messages" style="height: 250px; padding: 15px; overflow-y: auto; background: #f8fafc; font-size: 14px; color: #334155; display: flex; flex-direction: column; gap: 10px;">
+                <div style="background: white; padding: 10px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); align-self: flex-start; max-width: 85%;">
+                    Hola, soy la IA de la municipalidad. Escribe tu DNI (8 dígitos) para consultar tus expedientes.
+                </div>
+            </div>
+            <div style="padding: 10px; border-top: 1px solid #e2e8f0; background: white; display: flex; gap: 8px;">
+                <input type="text" id="chatbot-input" placeholder="Ej: 71234567" style="flex: 1; padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none;">
+                <button id="chatbot-send" style="background: #3b82f6; color: white; border: none; border-radius: 6px; padding: 0 12px; cursor: pointer; font-weight: 600;">Enviar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("chatbot-toggle").addEventListener("click", () => {
+            const win = document.getElementById("chatbot-window");
+            win.style.display = win.style.display === "none" ? "flex" : "none";
+        });
+        document.getElementById("chatbot-close").addEventListener("click", () => {
+            document.getElementById("chatbot-window").style.display = "none";
+        });
+
+        async function sendChat() {
+            const input = document.getElementById("chatbot-input");
+            const msgs = document.getElementById("chatbot-messages");
+            const dni = input.value.trim();
+            if (!dni) return;
+
+            // Mensaje del usuario
+            msgs.innerHTML += `<div style="background: #3b82f6; color: white; padding: 10px; border-radius: 8px; align-self: flex-end; max-width: 85%;">${dni}</div>`;
+            input.value = "";
+            msgs.scrollTop = msgs.scrollHeight;
+
+            try {
+                const res = await fetch("/api/chatbot", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ dni })
+                });
+                const data = await res.json();
+                
+                // Mensaje del bot
+                const text = data.mensaje.replace(/\n/g, '<br>');
+                msgs.innerHTML += `<div style="background: white; padding: 10px; border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); align-self: flex-start; max-width: 85%;">${text}</div>`;
+            } catch(e) {
+                msgs.innerHTML += `<div style="background: #fee2e2; color: #991b1b; padding: 10px; border-radius: 8px; align-self: flex-start; max-width: 85%;">Error de conexión.</div>`;
+            }
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        document.getElementById("chatbot-send").addEventListener("click", sendChat);
+        document.getElementById("chatbot-input").addEventListener("keypress", (e) => {
+            if(e.key === "Enter") sendChat();
+        });
+    </script>
+</body>
+</html>

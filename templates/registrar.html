@@ -1,0 +1,77 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card">
+    <div class="section-header" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+        <h2 style="font-size: 26px; color: #0f172a;">Registrar nuevo trámite</h2>
+        <p style="font-size: 15px;">Complete los datos. El sistema calculará automáticamente el riesgo de retraso con Inteligencia Artificial.</p>
+    </div>
+
+    <form method="post" class="form-grid">
+        <h3>Datos del ciudadano</h3>
+        <label>DNI
+            <input type="number" name="dni" required placeholder="Ej. 71234567" 
+                   min="10000000" max="99999999" 
+                   title="El DNI debe tener exactamente 8 números">
+        </label>
+        <label>Nombres y apellidos
+            <input type="text" name="nombres" required placeholder="Ej. Juan Pérez Silva">
+        </label>
+        <label>Teléfono
+            <input type="text" name="telefono" placeholder="Ej. 999999999"
+                   pattern="\d{9}" maxlength="9" minlength="9" 
+                   title="El teléfono debe tener exactamente 9 números"
+                   onkeypress="return event.charCode >= 48 && event.charCode <= 57">
+        </label>
+        <label>Correo
+            <input type="email" name="correo" placeholder="ciudadano@correo.com">
+        </label>
+        <label class="full">Dirección
+            <input type="text" name="direccion" placeholder="Dirección del ciudadano">
+        </label>
+
+        <h3>Datos del trámite</h3>
+        <label>Tipo de trámite
+            <select name="tipo_tramite" required>
+                {% for item in tipos_tramite %}
+                    <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Área responsable
+            <select name="area" required>
+                {% for item in areas %}
+                    <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>Documentos completos
+            <select name="documentos_completos" required>
+                <option value="Si">Sí</option>
+                <option value="No">No</option>
+            </select>
+        </label>
+        <label>Número de derivaciones
+            <input type="number" name="num_derivaciones" min="1" max="10" value="1" required>
+        </label>
+        <label>Días transcurridos
+            <input type="number" name="dias_transcurridos" min="0" max="100" value="1" required>
+        </label>
+        <label>Carga del área
+            <select name="carga_area" required>
+                {% for item in cargas %}
+                    <option value="{{ item }}">{{ item }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        
+        <label class="full">Comentarios / Motivo (Análisis de Lenguaje Natural)
+            <textarea name="comentarios" rows="3" placeholder="Si el ciudadano expresa urgencia o molestia, escríbalo aquí para que la IA lo analice..."></textarea>
+        </label>
+
+        <div class="full actions">
+            <button class="button" type="submit">Registrar y predecir riesgo</button>
+            <a class="button secondary" href="{{ url_for('index') }}">Cancelar</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

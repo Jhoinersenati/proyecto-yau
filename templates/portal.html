@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesa de Partes Virtual - Municipalidad de YAU</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background: #f8fafc; margin: 0; padding: 0; color: #1e293b; }
+        .header-public { background: #1e293b; color: white; padding: 20px; text-align: center; }
+        .container { max-width: 600px; margin: 40px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+        h2 { margin-top: 0; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-weight: 500; margin-bottom: 5px; font-size: 14px; }
+        input[type="text"], input[type="file"], select, textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        .btn-submit { width: 100%; padding: 12px; background: #3b82f6; color: white; border: none; border-radius: 6px; font-weight: 600; font-size: 16px; cursor: pointer; transition: background 0.3s; }
+        .btn-submit:hover { background: #2563eb; }
+        .alert { padding: 10px; border-radius: 6px; margin-bottom: 20px; text-align: center; }
+        .alert.success { background: #dcfce7; color: #166534; }
+        .alert.error { background: #fee2e2; color: #991b1b; }
+        .login-link { text-align: center; margin-top: 20px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="header-public">
+        <h1>Mesa de Partes Virtual</h1>
+        <p>Inicie su trámite sin salir de casa.</p>
+    </div>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>Nuevo Trámite</h2>
+        <form method="POST" action="/portal" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>DNI del Solicitante</label>
+                <input type="text" name="dni" required pattern="\d{8}" title="Debe contener 8 dígitos">
+            </div>
+            <div class="form-group">
+                <label>Nombres y Apellidos Completos</label>
+                <input type="text" name="nombres" required>
+            </div>
+            <div class="form-group">
+                <label>Teléfono de Contacto</label>
+                <input type="text" name="telefono" required>
+            </div>
+            <div class="form-group">
+                <label>Tipo de Trámite</label>
+                <select name="tipo_tramite" required>
+                    <option value="Licencia de Funcionamiento">Licencia de Funcionamiento</option>
+                    <option value="Licencia de Edificación">Licencia de Edificación</option>
+                    <option value="Constancia de Posesión">Constancia de Posesión</option>
+                    <option value="Visación de Planos">Visación de Planos</option>
+                    <option value="Otros">Otros</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Sustento del Trámite (Motivo / Comentarios)</label>
+                <textarea name="comentario" rows="3" placeholder="Explique brevemente el motivo de su solicitud..."></textarea>
+            </div>
+            <div class="form-group" style="background: #f1f5f9; padding: 15px; border-radius: 8px; border: 1px dashed #94a3b8;">
+                <label style="color: #0f172a;">📄 Adjuntar Expediente (PDF)</label>
+                <p style="font-size: 12px; color: #64748b; margin-top: 0;">Sube el formulario firmado y los requisitos escaneados.</p>
+                <input type="file" name="documento" accept=".pdf" required>
+            </div>
+            <button type="submit" class="btn-submit">Enviar Expediente</button>
+        </form>
+
+        <div class="login-link">
+            <a href="/login" style="color: #64748b; text-decoration: none;">Acceso exclusivo para funcionarios (Intranet)</a>
+        </div>
+    </div>
+</body>
+</html>

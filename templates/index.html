@@ -1,0 +1,151 @@
+{% extends "layout.html" %}
+{% block content %}
+<style>
+    /* Estilos Premium: Transformar tabla en tarjetas separadas */
+    .table-wrapper table {
+        border-collapse: separate;
+        border-spacing: 0 14px;
+        background: transparent;
+        box-shadow: none;
+    }
+    .table-wrapper thead th {
+        border-bottom: none;
+        background: transparent;
+        color: #64748b;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding-bottom: 4px;
+    }
+    .tramite-row {
+        background: #ffffff;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        border-radius: 12px;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .tramite-row:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+    .tramite-row td {
+        border: none !important;
+        border-top: 1px solid #f1f5f9 !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        padding: 16px 15px;
+        background: #ffffff;
+    }
+    /* Bordes redondeados y laterales para cada bloque */
+    .tramite-row td:first-child {
+        border-left: 1px solid #f1f5f9 !important;
+        border-top-left-radius: 12px;
+        border-bottom-left-radius: 12px;
+    }
+    .tramite-row td:last-child {
+        border-right: 1px solid #f1f5f9 !important;
+        border-top-right-radius: 12px;
+        border-bottom-right-radius: 12px;
+    }
+    /* El contenedor global ya no debe parecer una caja cerrada */
+    .table-wrapper {
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        padding: 0;
+    }
+</style>
+
+<section class="card" style="background: transparent; box-shadow: none; border: none; padding: 0;">
+    <div class="section-header" style="flex-wrap: wrap;">
+        <div>
+            <h2>Listado de trámites</h2>
+            <p>Expedientes registrados y evaluados por el modelo de Machine Learning.</p>
+        </div>
+
+        <form method="GET" action="{{ url_for('index') }}" class="search-form" style="margin: 0 auto;" onsubmit="return false;">
+            <input type="text" id="searchInput" name="q" value="{{ q }}" placeholder="🔍 Escribe DNI o Código para filtrar..." style="margin: 0; width: 300px;">
+        </form>
+    </div>
+
+    {% if tramites %}
+    <div class="table-wrapper">
+        <table>
+            <thead id="tableHeader">
+                <tr>
+                    <th>Código</th>
+                    <th>Ciudadano</th>
+                    <th>Tipo</th>
+                    <th>Área</th>
+                    <th>Riesgo</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tramites %}
+                <tr class="tramite-row" data-codigo="{{ t.codigo|lower }}" data-dni="{{ t.dni }}">
+                    <td>{{ t.codigo }}</td>
+                    <td>
+                        <span style="font-weight: 600;">{{ t.nombres }}</span><br>
+                        <small style="color: #64748b; font-size: 12px; font-family: monospace;">DNI: {{ t.dni }}</small>
+                    </td>
+                    <td>{{ t.tipo_tramite }}</td>
+                    <td>{{ t.area }}</td>
+                    <td><span class="badge riesgo-{{ t.riesgo_retraso|lower }}">{{ t.riesgo_retraso }}</span></td>
+                    <td>{{ t.prioridad }}</td>
+                    <td>{{ t.estado }}</td>
+                    <td>{{ t.fecha_registro }}</td>
+                    <td><a href="{{ url_for('detalle_tramite', tramite_id=t.id) }}">Ver</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div id="emptyMessage" style="display: none; padding: 40px; text-align: center; color: #64748b;">
+            <svg style="width: 48px; height: 48px; color: #cbd5e1; margin-bottom: 10px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            <p style="font-size: 16px;">No se encontraron trámites que coincidan con la búsqueda.</p>
+        </div>
+    </div>
+    {% else %}
+        <p>No hay trámites registrados todavía.</p>
+    {% endif %}
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const searchInput = document.getElementById("searchInput");
+    const rows = document.querySelectorAll(".tramite-row");
+    const emptyMessage = document.getElementById("emptyMessage");
+    const tableHeader = document.getElementById("tableHeader");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", function() {
+            const query = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            rows.forEach(row => {
+                const codigo = row.getAttribute("data-codigo") || "";
+                const dni = row.getAttribute("data-dni") || "";
+                
+                if (codigo.includes(query) || dni.includes(query)) {
+                    row.style.display = "";
+                    visibleCount++;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            // Si no hay filas visibles y hay una búsqueda activa
+            if (visibleCount === 0 && query !== "") {
+                if(emptyMessage) emptyMessage.style.display = "block";
+                if(tableHeader) tableHeader.style.display = "none";
+            } else {
+                if(emptyMessage) emptyMessage.style.display = "none";
+                if(tableHeader) tableHeader.style.display = "";
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
